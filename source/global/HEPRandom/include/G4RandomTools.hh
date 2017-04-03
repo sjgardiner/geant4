@@ -91,4 +91,24 @@ inline G4ThreeVector G4PlaneVectorRand(const G4ThreeVector& normal)
   return cosphi * vec1 + sinphi * vec2;
 }
 
+// ---------------------------------------------------------------------------
+// Choose a random vector in a cone with an angle between [0 , 2 pi]
+//
+
+inline G4ThreeVector G4RandomDirectionWithinACone(G4ThreeVector coneAxis, G4double coneAngle)
+{
+	  // Creating a random vector inside a north poiting cone
+	  G4double zMin = cos(coneAngle/CLHEP::rad / 2.0);
+	  G4double zMax = 1.;
+	  G4double z   = zMin + (zMax - zMin) * G4UniformRand();
+	  
+	  G4double rho = sqrt((1.+z)*(1.-z)); // rho = sqrt(1-z*z)
+	  G4double phi = CLHEP::twopi*G4UniformRand();
+	  
+	  G4ThreeVector rndDirection = G4ThreeVector(rho*cos(phi), rho*sin(phi), z);
+	  
+	  // Rotating the coneAxis by rndDirection
+	  return coneAxis.rotateUz(rndDirection);
+}
+
 #endif  /* G4RANDOMTOOLS_HH */
